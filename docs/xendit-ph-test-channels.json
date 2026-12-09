@@ -1,0 +1,212 @@
+[
+  {
+    "code": "7ELEVEN",
+    "min": 5000,
+    "max": 5000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "7ELEVEN_CLIQQ",
+    "min": 5000,
+    "max": 5000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "BDO_ONLINE_BANKING",
+    "min": 100,
+    "max": 200000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "BILLEASE",
+    "min": 5000,
+    "max": 15000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "BOC_ONLINE_BANKING",
+    "min": 1000,
+    "max": 100000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "BPI_DIRECT_DEBIT",
+    "min": 100,
+    "max": 50000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "BPI_ONLINE_BANKING",
+    "min": 100,
+    "max": 25000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "CARDS",
+    "min": 2000,
+    "max": 70000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "CEBUANA",
+    "min": 5000,
+    "max": 3000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "CHINABANK_DIRECT_DEBIT",
+    "min": 100,
+    "max": 5000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "CHINABANK_ONLINE_BANKING",
+    "min": 100,
+    "max": 100000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "CVM",
+    "min": 5000,
+    "max": 3000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "ECPAY",
+    "min": 100,
+    "max": 5000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "GCASH",
+    "min": 100,
+    "max": 10000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "GRABPAY",
+    "min": 100,
+    "max": 10000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "INSTAPAY_ONLINE_BANKING",
+    "min": 100,
+    "max": 3500000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "LANDBANK_ONLINE_BANKING",
+    "min": 100,
+    "max": 25000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "LBC",
+    "min": 5000,
+    "max": 20000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "MAYBANK_ONLINE_BANKING",
+    "min": 100,
+    "max": 100000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "METROBANK_ONLINE_BANKING",
+    "min": 100,
+    "max": 200000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "MLHUILLIER",
+    "min": 5000,
+    "max": 20000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "PALAWAN",
+    "min": 5000,
+    "max": 2000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "PAYMAYA",
+    "min": 100,
+    "max": 10000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "PESONET_ONLINE_BANKING",
+    "min": 5000001,
+    "max": 2000000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "PNB_ONLINE_BANKING",
+    "min": 100,
+    "max": 100000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "PSBANK_ONLINE_BANKING",
+    "min": 1000,
+    "max": 2500000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "QRPH",
+    "min": 100,
+    "max": 5000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "RCBC_DIRECT_DEBIT",
+    "min": 100,
+    "max": 5000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "RCBC_ONLINE_BANKING",
+    "min": 50000,
+    "max": 100000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "RD_PAWNSHOP",
+    "min": 5000,
+    "max": 2000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "ROBINSONS_BANK_ONLINE_BANKING",
+    "min": 1000,
+    "max": 100000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "SECURITY_BANK_ONLINE_BANKING",
+    "min": 100,
+    "max": 50000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "SHOPEEPAY",
+    "min": 100,
+    "max": 10000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "UBP_DIRECT_DEBIT",
+    "min": 100,
+    "max": 10000000,
+    "customerFeeAllowed": true
+  },
+  {
+    "code": "UNIONBANK_ONLINE_BANKING",
+    "min": 100,
+    "max": 10000000,
+    "customerFeeAllowed": true
+  }
+]

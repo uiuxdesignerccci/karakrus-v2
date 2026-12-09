@@ -1,0 +1,1551 @@
+/* =====================================================================
+   ROOM: immersive layout
+   The video fills the screen. The table bar floats over its top-left, a
+   tool group and the coin pill sit top-right, and one side panel (bet
+   slip, then chat / your bets / history / info tabs) slides over the
+   video from the right. The panel toggle shows or hides all of it.
+   ===================================================================== */
+
+html.room-immersive,
+html.room-immersive body {
+  overflow: hidden;
+}
+
+html.room-immersive .shell {
+  height: 100dvh;
+  min-height: 0;
+}
+
+html.room-immersive .shell-main {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+}
+
+html.room-immersive :is(.site-header, .site-footer) {
+  display: none;
+}
+
+html:is(.player-room-fullscreen, .player-video-fullscreen)
+  :is(.site-header, .site-footer, .shell > .announcement) {
+  display: none;
+}
+
+.room-view {
+  --panel-w: min(400px, calc(100vw - 24px));
+  /* spacing: --gap from the top/bottom edges, --edge / --edge-l from the
+     sides, --stack between stacked overlays */
+  --gap: 20px;
+  --edge: max(20px, env(safe-area-inset-right));
+  --edge-l: max(20px, env(safe-area-inset-left));
+  --stack: 12px;
+  /* second overlay row (camera chips), under the table name */
+  --row2: calc(var(--gap) + 44px + var(--stack));
+  /* top of the right-hand group; the panel opens just below it */
+  --panel-top: var(--gap);
+  --group-h: 40px;
+  /* how much of the right edge an open panel covers */
+  --cover-right: var(--edge);
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #0b0420;
+}
+
+.room-view.is-room-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+@media (min-width: 1024px) {
+  .room-view.is-panel-open {
+    --cover-right: calc(var(--panel-w) + var(--edge) + 16px);
+  }
+}
+
+/* ---------- the video fills the stage ---------- */
+.room-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.room-stage > .video-host {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.room-stage > .video-host .video-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  padding: 0;
+  border-radius: 0;
+}
+
+.room-stage > .video-host:not(.is-fullscreen) .video-bar {
+  display: none;
+}
+
+/* Show the whole table rather than cropping it to the screen's shape. */
+.room-stage .feed.is-main .stream-player video {
+  object-fit: contain;
+}
+
+/* Keep the video's own overlays clear of the table bar and an open panel. */
+.room-stage > .video-host:not(.is-fullscreen) .video-top {
+  inset: var(--row2) var(--cover-right) auto var(--edge-l);
+}
+
+.room-stage > .video-host:not(.is-fullscreen) .feed.is-pip {
+  right: calc(var(--cover-right) + 4px);
+  bottom: 16px;
+}
+
+.room-stage > .video-host:not(.is-fullscreen) .video-call {
+  right: var(--cover-right);
+  padding-bottom: 22px;
+}
+
+.room-stage .feed,
+.room-stage .video-top,
+.room-stage .video-call {
+  transition-property: width, height, right, bottom, inset, border-radius, opacity, transform;
+}
+
+/* ---------- table bar over the top of the video ---------- */
+.room-hud {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: max(var(--gap), env(safe-area-inset-top))
+    calc(var(--edge) + 340px) 28px var(--edge-l);
+  background: linear-gradient(180deg, #0b0420d9 0%, #0b042066 60%, transparent);
+  pointer-events: none;
+}
+
+.room-hud > * {
+  pointer-events: auto;
+}
+
+/* the open table menu sits above the tool group and panels */
+.room-hud:has(.table-picker.open) {
+  z-index: 40;
+}
+
+.room-hud .spacer {
+  flex: 1;
+}
+
+.room-hud {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+/* 1. who/where: back + table name (headline) with round and status beneath */
+.room-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.room-back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  background: #0b042066;
+  backdrop-filter: blur(12px);
+  color: #fff;
+  transition: background 0.15s;
+}
+
+.room-back:hover {
+  background: #ffffff26;
+}
+
+.room-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.room-id-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.room-hud .table-picker-btn {
+  gap: 6px;
+  padding: 0 6px 0 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  font-size: 18px;
+  line-height: 1.3;
+  text-shadow: 0 1px 8px #0b042099;
+}
+
+.room-hud .table-picker-btn:hover,
+.room-hud .table-picker.open .table-picker-btn {
+  background: #ffffff1a;
+  box-shadow: none;
+}
+
+.room-hud .table-picker-btn .chev {
+  color: #ffffffb3;
+}
+
+.room-hud .table-picker-ico {
+  display: none;
+}
+
+.room-id-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-left: 4px;
+  color: #ffffffb3;
+  font-family: var(--heading);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.room-id-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #fff;
+}
+
+.room-id-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ffffff80;
+}
+
+.room-id-status.is-betting::before {
+  background: #3ddc84;
+  box-shadow: 0 0 0 3px #3ddc8433;
+}
+
+.room-id-status:is(.is-closed, .is-waiting_players)::before {
+  background: #ffb020;
+}
+
+.room-id-status.is-waiting::before {
+  background: #b79cff;
+}
+
+/* ---------- top-right: tools + panel toggle, then the coin pill ---------- */
+.room-top-group {
+  position: absolute;
+  /* above the popover scrim, so its buttons switch popovers directly */
+  z-index: 35;
+  top: var(--panel-top);
+  right: var(--edge);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.room-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--group-h);
+  padding: 0 4px;
+  border: 1px solid #ffffff26;
+  border-radius: 14px;
+  background: #0b042080;
+  backdrop-filter: blur(12px);
+}
+
+.room-tools .room-tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #ffffffc7;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.room-tools .room-tool:hover {
+  background: #ffffff1f;
+  color: #fff;
+}
+
+/* the site header is hidden in rooms, so notifications live in the tool group */
+.room-tools .notification-bell {
+  width: 34px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #ffffffc7;
+}
+
+.room-tools .notification-bell:hover,
+.room-tools .notification-bell[aria-expanded="true"] {
+  background: #ffffff1f;
+  color: #fff;
+}
+
+.room-tools .notification-badge {
+  top: -3px;
+  right: -3px;
+  border-color: #1c1150;
+}
+
+.room-tools .notification-popover {
+  top: calc(100% + 12px);
+  right: -4px;
+}
+
+.room-tools .room-tool.is-active {
+  background: #ffffff2e;
+  color: #fff;
+}
+
+.room-tools .room-tool:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 1px;
+}
+
+.room-wallet {
+  flex: none;
+  height: var(--group-h);
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 10px 24px #0b042066, 0 6px 14px #ff9a1f40;
+}
+
+.room-wallet .wallet-add {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff40;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* ---------- game info: a popover under the tool group ---------- */
+.room-info-scrim {
+  position: absolute;
+  z-index: 33;
+  inset: 0;
+}
+
+.room-info-pop {
+  position: absolute;
+  z-index: 34;
+  top: calc(var(--panel-top) + var(--group-h) + var(--stack));
+  right: var(--edge);
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100% - var(--panel-top) - var(--group-h) - var(--stack) - var(--gap));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: 0 24px 60px #0b042099;
+  color: var(--text);
+  animation: room-info-in 0.18s ease-out;
+}
+
+@keyframes room-info-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.room-info-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 10px 4px 16px;
+}
+
+.room-info-pop-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 15px;
+}
+
+.room-info-pop .room-info {
+  min-height: 0;
+  margin: 0;
+  padding: 0 14px 14px;
+  overflow-y: auto;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.room-info-pop .room-info-panel {
+  padding: 12px 0 0;
+}
+
+.room-info-pop .room-info-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.room-info-pop .room-rules {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* history popover: Results / My bets */
+.room-pop-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 6px 14px 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.room-pop-tabs button {
+  flex: 1;
+  min-height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--heading);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.room-pop-tabs button:hover {
+  color: var(--text);
+}
+
+.room-pop-tabs button[aria-selected="true"] {
+  background: var(--panel);
+  color: var(--accent);
+  box-shadow: 0 2px 8px #5a2fe01f;
+}
+
+.room-pop-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.room-pop-body {
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* sections drop their card chrome and own headers in the popover */
+.room-pop-body :is(.rpanel, .flips-strip) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.room-pop-body .rpanel-head,
+.room-pop-body .flips-strip-head :is(.rpanel-icon, h3, .rpanel-toggle) {
+  display: none;
+}
+
+.room-pop-body .rpanel-body {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.room-pop-body .flips-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.room-pop-body .flips-split {
+  margin-top: 0;
+}
+
+.room-pop-body .bets-scroll {
+  max-height: none;
+}
+
+.room-pop-body .rpanel-empty {
+  padding: 28px 0;
+}
+
+/* ---------- launchers: a hidden panel waits in its own corner ---------- */
+.room-launcher {
+  position: absolute;
+  z-index: 26;
+  bottom: max(var(--gap), env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px 0 12px;
+  border-radius: 999px;
+  font-family: var(--heading);
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  animation: room-launcher-in 0.2s ease-out;
+  transition: transform 0.15s, filter 0.15s, box-shadow 0.15s;
+}
+
+@keyframes room-launcher-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+.room-launcher:hover {
+  transform: translateY(-2px);
+}
+
+.room-launcher:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* the main action: brand purple, bottom right (gold stays the balance's colour) */
+.room-bet-launcher {
+  right: var(--edge);
+  border: 1px solid #ffffff33;
+  background: var(--purple-grad);
+  color: #fff;
+  box-shadow: 0 12px 28px #6d3df266, 0 4px 10px #0b042066;
+}
+
+.room-bet-launcher:hover {
+  filter: brightness(1.06);
+}
+
+.room-bet-launcher-coin {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--orange-grad);
+  box-shadow: inset 0 -2px 0 #0000001f, 0 2px 6px #ff9a1f55;
+  font-size: 13px;
+  transform: rotate(-8deg);
+}
+
+/* betting is open: a soft pulse */
+.room-bet-launcher.is-hot {
+  animation: room-launcher-in 0.2s ease-out, room-launcher-pulse 1.8s ease-in-out 0.2s infinite;
+}
+
+/* the launcher fades away as the slip opens */
+.room-launcher.room-launch-leave-active {
+  animation: none;
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.room-launcher.room-launch-leave-to {
+  opacity: 0;
+  transform: scale(0.9) translateY(6px);
+}
+
+@keyframes room-launcher-pulse {
+  50% {
+    box-shadow: 0 12px 28px #6d3df266, 0 0 0 8px #9a6bff33, 0 4px 10px #0b042066;
+  }
+}
+
+/* keep the picture-in-picture camera above the bet launcher */
+.room-view:not(.is-panel-open) .room-stage > .video-host:not(.is-fullscreen) .feed.is-pip {
+  bottom: 70px;
+}
+
+/* ---------- banners and toasts under the table bar ---------- */
+.room-overlay-notes {
+  position: absolute;
+  z-index: 15;
+  top: calc(var(--row2) + 28px + var(--stack));
+  left: var(--edge-l);
+  width: min(420px, calc(100% - var(--cover-right) - 32px));
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.room-overlay-notes > * {
+  margin: 0;
+  pointer-events: auto;
+  box-shadow: 0 10px 24px #0b042055;
+}
+
+.room-overlay-notes > .player-requirement {
+  margin: 0;
+  padding: 8px 12px;
+  gap: 2px 8px;
+  border: 1px solid #ffffff26;
+  border-radius: 12px;
+  background: #0b042099;
+  backdrop-filter: blur(12px);
+  box-shadow: none;
+  color: #fff;
+  font-size: 13px;
+}
+
+.room-overlay-notes > .player-requirement span {
+  color: #ffffffbf;
+}
+
+.room-overlay-notes > .player-requirement small {
+  display: none;
+}
+
+.room-overlay-notes > :empty {
+  display: none;
+}
+
+.room-overlay-notes .banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+}
+
+.room-toast {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-weight: 600;
+}
+
+/* ---------- the side panel ---------- */
+.room-panel {
+  position: absolute;
+  z-index: 25;
+  top: calc(var(--panel-top) + var(--group-h) + var(--stack));
+  right: var(--edge);
+  bottom: var(--gap);
+  width: var(--panel-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--panel) 95%, transparent);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px #0b042080;
+  color: var(--text);
+}
+
+/* opening and closing: the slip slides in from the right and back out */
+.room-view .room-panel:is(.room-panel-enter-active, .room-panel-leave-active) {
+  transition:
+    transform 0.28s cubic-bezier(0.3, 0.7, 0.2, 1),
+    opacity 0.22s ease;
+}
+
+.room-view .room-panel.room-panel-leave-active {
+  transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4), ease;
+  transition-duration: 0.22s, 0.18s;
+}
+
+.room-view .room-panel:is(.room-panel-enter-from, .room-panel-leave-to) {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+.room-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 6px 20px;
+}
+
+.room-panel-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+}
+
+.room-panel-hide {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.room-panel-hide:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.room-panel-hide:focus-visible {
+  outline: 3px solid #6d3df255;
+  outline-offset: 2px;
+}
+
+/* bet slip, then the tabs; the panel itself never scrolls: the tab area
+   takes what is left and only its content scrolls */
+.room-panel-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 10px 20px 20px;
+  overflow: hidden;
+}
+
+.room-panel-bet {
+  flex: none;
+  display: grid;
+  gap: 8px;
+}
+
+.room-panel-bet > :is(.form-error, .form-ok) {
+  margin: 0;
+}
+
+.room-panel-chat {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+/* title: the app's panel header (icon tile, title + subline, meta tag) */
+.room-panel .room-panel-chat > .room-panel-chat-head {
+  display: flex;
+  gap: 10px;
+}
+
+.room-panel-chat-head .rpanel-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+}
+
+.room-panel-chat-head h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.room-panel-chat-head .rpanel-sub {
+  font-size: 12px;
+}
+
+.room-panel-chat-body {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* guests have no chat, and hidden chat folds to its header:
+   the panel then fits its content */
+.room-view:is(.is-guest, .is-chat-hidden) .room-panel {
+  bottom: auto;
+}
+
+.room-view:is(.is-guest, .is-chat-hidden) .room-panel-scroll,
+.room-view.is-chat-hidden .room-panel-chat {
+  flex: none;
+}
+
+.room-chat-fold {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.room-chat-fold:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.room-chat-fold:focus-visible {
+  outline: 3px solid #6d3df255;
+  outline-offset: 2px;
+}
+
+.room-panel-section {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* sections drop their card chrome and own headers inside the panel */
+.room-panel :is(.rpanel, .flips-strip, .room-info, .bet-panel) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.room-panel .rpanel-head,
+.room-panel .rpanel-toggle,
+.room-panel .flips-strip-head :is(.rpanel-icon, h3) {
+  display: none;
+}
+
+.room-panel .rpanel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* empty states sit in the middle of the tab area */
+.room-panel .rpanel-empty {
+  flex: 1 1 auto;
+  align-content: center;
+  margin: 0;
+}
+
+.room-panel .flips-strip > .rpanel-empty {
+  margin: auto;
+}
+
+.room-panel .bets-scroll {
+  max-height: none;
+}
+
+.room-panel .flips-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.room-panel .flips-split {
+  margin-top: 0;
+}
+
+/* ---------- chat inside the panel ---------- */
+.room-chat-hide {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.room-chat-hide:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.room-chat-hide:focus-visible {
+  outline: 3px solid #6d3df255;
+  outline-offset: 2px;
+}
+
+.room-panel-chat .room-chat {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.room-panel-chat .room-chat .rpanel-head {
+  display: none;
+}
+
+.room-panel-chat .rpanel-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* ---------- livestream-style messages: one line each, no bubbles ---------- */
+.room-panel-chat .room-chat .chat-messages {
+  gap: 4px;
+  margin: 0 -6px;
+  padding: 2px 0;
+}
+
+.room-panel-chat .room-chat .chat-message,
+.room-panel-chat .room-chat .chat-message-own {
+  position: relative;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 10px;
+  transition: background 0.15s;
+}
+
+.room-panel-chat .room-chat .chat-message:hover,
+.room-panel-chat .room-chat .chat-message:focus-within {
+  background: var(--panel-2);
+}
+
+.room-panel-chat .room-chat .chat-av {
+  width: 22px;
+  height: 22px;
+  margin-top: 0;
+  font-size: 9px;
+}
+
+.room-panel-chat .room-chat .chat-message-content,
+.room-panel-chat .room-chat .chat-message-own .chat-message-content {
+  display: block;
+  max-width: none;
+  flex: 1;
+  min-width: 0;
+  padding-right: 26px;
+  line-height: 22px;
+}
+
+.room-panel-chat .room-chat .chat-meta {
+  display: inline;
+}
+
+.room-panel-chat .room-chat .chat-meta strong {
+  margin-right: 6px;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+/* names take their avatar's colour, like a live chat */
+.room-panel-chat .room-chat .chat-av.av-1 + .chat-message-content .chat-meta strong {
+  color: var(--orange-ink);
+}
+
+.room-panel-chat .room-chat .chat-av.av-2 + .chat-message-content .chat-meta strong {
+  color: var(--krus);
+}
+
+/* your own name is always the accent colour */
+.room-panel-chat .room-chat .chat-message-own .chat-av + .chat-message-content .chat-meta strong {
+  color: var(--accent);
+}
+
+.room-panel-chat .room-chat .chat-staff {
+  margin-right: 6px;
+  vertical-align: 1px;
+}
+
+.room-panel-chat .room-chat .chat-meta small {
+  display: none;
+}
+
+.room-panel-chat .room-chat .chat-bubble,
+.room-panel-chat .room-chat .chat-message-own .chat-bubble {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.room-panel-chat .room-chat .chat-text {
+  display: inline;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+/* reactions: existing ones sit under the line; adding one appears on hover */
+.room-panel-chat .room-chat .chat-actions,
+.room-panel-chat .room-chat .chat-message-own .chat-actions {
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+.room-panel-chat .room-chat .chat-actions:has(.chat-reaction) {
+  margin-top: 3px;
+}
+
+.room-panel-chat .room-chat .chat-reaction {
+  height: 22px;
+  padding: 0 7px;
+  font-size: 11.5px;
+}
+
+.room-panel-chat .room-chat .reaction-wrap {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.room-panel-chat .room-chat .chat-message:is(:hover, :focus-within) .reaction-wrap,
+.room-panel-chat .room-chat .reaction-wrap:has(.reaction-picker) {
+  opacity: 1;
+}
+
+.room-panel-chat .room-chat .reaction-wrap .reaction-picker {
+  top: calc(100% + 4px);
+  bottom: auto;
+  right: 0;
+  left: auto;
+}
+
+/* compact composer */
+.room-panel-chat .chat-composer {
+  margin-top: 8px;
+}
+
+.room-panel-chat .chat-composer .chat-form {
+  gap: 6px;
+  margin-top: 8px;
+  padding: 3px 3px 3px 12px;
+  border-radius: 11px;
+}
+
+.room-panel-chat .chat-composer .chat-form textarea {
+  min-height: 28px;
+  padding: 5px 0;
+  font-size: 13px;
+}
+
+.room-panel-chat .chat-composer .chat-send {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+.room-panel-chat .chat-composer .chat-send svg {
+  width: 14px;
+  height: 14px;
+}
+
+.room-panel-chat .chat-composer .chat-count {
+  font-size: 10.5px;
+}
+
+.room-panel-chat .chat-messages {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+
+/* short screens: keep the bet slip compact so the tabs still get room */
+@media (max-height: 820px) {
+  .room-panel-head {
+    padding-top: 8px;
+  }
+
+  .room-panel-scroll {
+    gap: 12px;
+  }
+
+  .room-panel-chat {
+    gap: 10px;
+    padding-top: 12px;
+  }
+}
+
+/* ---------- panels sit back until you reach for them ----------
+   With a mouse, the bet and chat panels are see-through so the video shows;
+   hovering (or focusing anything inside) makes them solid. Touch screens have
+   no hover, so they stay solid there. */
+@media (hover: hover) {
+  .room-panel {
+    opacity: 0.62;
+    background: color-mix(in srgb, var(--panel) 70%, transparent);
+    transition: opacity 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .room-panel:is(:hover, :focus-within) {
+    opacity: 1;
+    background: var(--panel);
+    box-shadow: 0 28px 70px #0b042099;
+  }
+}
+
+/* ---------- video fullscreen: just the selected feed and an exit ---------- */
+.video-host.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-host.is-fullscreen .video-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-host.is-fullscreen
+  :is(.video-top, .video-bar, .video-call, .is-pip, .stream-actions),
+.video-host.is-fullscreen .video-stage::before,
+.video-host.is-fullscreen .video-stage::after {
+  display: none;
+}
+
+.video-host.is-fullscreen .feed-live .stream-player video {
+  object-fit: contain;
+}
+
+button.video-exit {
+  position: absolute;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+}
+
+html.player-video-fullscreen
+  .room-view
+  :is(.room-hud, .room-overlay-notes, .room-top-group, .room-panel, .room-launcher, .room-info-pop) {
+  display: none;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 720px) {
+  /* Two tidy rows:
+     1. back · table name / round ......... coin balance
+     2. STANDBY · viewers ................. sound · fullscreen · history · info */
+  .room-view {
+    --gap: 12px;
+    --edge: max(12px, env(safe-area-inset-right));
+    --edge-l: max(12px, env(safe-area-inset-left));
+    --stack: 10px;
+    --panel-w: calc(100vw - 2 * var(--edge));
+    --top: max(16px, calc(env(safe-area-inset-top) + 10px));
+    --row2: calc(var(--top) + 40px + var(--stack));
+    /* game info / history popovers open under row 2 */
+    --panel-top: var(--row2);
+    --group-h: 32px;
+  }
+
+  .room-hud {
+    gap: 8px;
+    padding: var(--top) calc(var(--edge) + 110px) 24px var(--edge-l);
+  }
+
+  /* the group splits: balance joins row 1, tools join row 2 */
+  .room-top-group {
+    display: contents;
+  }
+
+  .room-wallet {
+    position: absolute;
+    z-index: 35;
+    top: calc(var(--top) + 3px);
+    right: var(--edge);
+    height: 34px;
+  }
+
+  .room-tools {
+    position: absolute;
+    z-index: 35;
+    top: var(--row2);
+    right: var(--edge);
+    height: var(--group-h);
+  }
+
+  .room-hud .table-picker-btn {
+    font-size: 15px;
+  }
+
+  .room-tools :is(.room-tool, .notification-bell) {
+    width: 30px;
+    height: 26px;
+  }
+
+  /* the notification list spans the screen instead of hanging off the edge */
+  .room-tools .notification-popover {
+    position: fixed;
+    top: calc(var(--row2) + var(--group-h) + var(--stack));
+    left: var(--edge-l);
+    right: var(--edge);
+    width: auto;
+  }
+
+  .room-wallet small,
+  .room-wallet .wallet-add {
+    display: none;
+  }
+
+  .room-wallet {
+    padding-right: 12px;
+  }
+
+  .room-stage > .video-host:not(.is-fullscreen) .video-top {
+    top: var(--row2);
+    left: var(--edge-l);
+    right: 180px;
+    height: var(--group-h);
+  }
+
+  .room-overlay-notes {
+    top: calc(var(--row2) + var(--group-h) + var(--stack));
+    left: var(--edge-l);
+    width: calc(100% - var(--edge-l) - var(--edge));
+  }
+
+  .room-overlay-notes .banner,
+  .room-toast {
+    font-size: 12px;
+  }
+
+  .room-stage .feed {
+    --pip-w: clamp(96px, 30cqi, 160px);
+  }
+
+  .room-panel {
+    border-radius: 16px;
+  }
+
+  /* countdown sits above the launchers */
+  .room-stage > .video-host:not(.is-fullscreen) .video-call {
+    padding-bottom: 72px;
+  }
+
+  .room-launcher {
+    height: 44px;
+  }
+
+  .room-info-pop .room-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* ----- bet mode: the video on top, the bet sheet docked below it ----- */
+  .room-view.is-panel-open {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .room-view.is-panel-open .room-stage {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    min-height: 200px;
+  }
+
+  .room-view.is-panel-open .room-panel {
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: auto;
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+    background: var(--panel);
+  }
+
+  /* phones: the sheet rises from the bottom edge and drops back down */
+  .room-view.is-panel-open .room-panel:is(.room-panel-enter-from, .room-panel-leave-to) {
+    opacity: 1;
+    transform: translateY(100%);
+  }
+
+  /* the sheet takes the app's dark palette so it blends into the video
+     instead of a bright white block */
+  .room-view.is-panel-open .room-panel {
+    --panel: #1c1544;
+    --panel-2: #160f38;
+    --line: #2a2163;
+    --line-strong: #3a2f80;
+    --text: #f1edff;
+    --muted: #a49dc8;
+    --accent: #a68aff;
+    --accent-deep: #c4b2ff;
+    --accent-soft: #2b2070;
+    --orange-ink: #ffb547;
+    --orange-soft: #3a2614;
+    --krus: #5b9bff;
+    --krus-soft: #142753;
+    --green: #3ddc8a;
+    --disabled-bg: #2a2258;
+    --disabled-ink: #8b84b3;
+    --placeholder: #6f689a;
+    color-scheme: dark;
+    border-color: #ffffff1a;
+    background: linear-gradient(180deg, #160e3d 0%, #0b0420 100%);
+    box-shadow: 0 -12px 40px #00000066;
+  }
+
+  .room-view.is-panel-open .room-panel-head {
+    padding: 14px var(--edge) 2px 16px;
+  }
+
+  /* the hide arrow points down: back to the video */
+  .room-view.is-panel-open .room-panel-hide svg {
+    transform: rotate(90deg);
+  }
+
+  .room-view.is-panel-open .room-panel-scroll {
+    flex: none;
+    gap: 14px;
+    padding: 8px 16px max(16px, env(safe-area-inset-bottom));
+  }
+
+  /* in bet mode the sheet is just the bet board; chat (when on) floats over
+     the video just above the sheet */
+  .room-view.is-panel-open:not(.is-bet-chat) .room-panel-chat {
+    display: none;
+  }
+
+  .room-view.is-bet-chat .room-panel-chat {
+    position: absolute;
+    left: var(--edge-l);
+    right: 34%;
+    bottom: calc(100% + var(--stack));
+    height: min(30vh, 240px);
+    gap: 0;
+    /* light text on the video, like watch mode */
+    --text: #fff;
+  }
+
+  .room-view.is-bet-chat .room-panel-chat-head {
+    display: none;
+  }
+
+  /* the short video area can't fit both: status is already in the header */
+  .room-view.is-bet-chat .feed.is-main .standby-text {
+    display: none;
+  }
+
+  /* countdown sits above the sheet on the right while chat is on */
+  .room-view.is-panel-open.is-bet-chat .room-stage > .video-host:not(.is-fullscreen) .video-call {
+    padding-bottom: 10px;
+  }
+
+  .room-sheet-chat {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--heading);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .room-sheet-chat.is-on {
+    border-color: transparent;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .room-sheet-chat:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .room-view.is-panel-open .room-stage > .video-host:not(.is-fullscreen) .video-call {
+    padding-bottom: 12px;
+  }
+
+  .room-view.is-panel-open .room-overlay-notes .player-requirement span {
+    display: none;
+  }
+
+  /* ----- watch mode: dock at the bottom, chat on/off on the left ----- */
+  .room-chat-switch {
+    left: var(--edge);
+    gap: 8px;
+    padding: 0 8px 0 14px;
+    border: 1px solid #ffffff2e;
+    background: #0b042099;
+    backdrop-filter: blur(12px);
+    color: #fff;
+    box-shadow: 0 10px 24px #0b042066;
+  }
+
+  .room-chat-switch-state {
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #ffffff26;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .room-chat-switch.is-on .room-chat-switch-state {
+    background: var(--accent);
+  }
+
+  /* ----- watch mode chat: livestream messages floating over the video ----- */
+  /* the countdown moves to the right, above the bet button */
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-stage > .video-host:not(.is-fullscreen) .video-call {
+    left: auto;
+    right: var(--edge);
+    justify-items: end;
+    padding: 0 0 68px;
+    background: none;
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-stage > .video-host:not(.is-fullscreen) .video-call small {
+    display: none;
+  }
+
+  .room-view.is-watch-chat .room-panel {
+    top: auto;
+    left: var(--edge);
+    right: 34%;
+    bottom: 66px;
+    width: auto;
+    height: 42%;
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .room-view.is-watch-chat :is(.room-panel-head, .room-panel-bet, .room-panel-chat-head) {
+    display: none;
+  }
+
+  .room-view.is-watch-chat .room-panel-scroll {
+    padding: 0;
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat {
+    padding: 0;
+    border: 0;
+  }
+
+  /* older messages fade out toward the top */
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .chat-messages {
+    mask-image: linear-gradient(180deg, transparent, #000 30%);
+    justify-content: flex-end;
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .room-chat .chat-message:hover,
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .room-chat .chat-message:focus-within {
+    background: #0b042066;
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .room-chat .chat-text {
+    color: #fff;
+    text-shadow: 0 1px 3px #0b0420cc;
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .room-chat .chat-meta strong {
+    text-shadow: 0 1px 3px #0b0420cc;
+    filter: brightness(1.35);
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .chat-placeholder {
+    display: none;
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .chat-composer .chat-form {
+    border-color: #ffffff2e;
+    background: #0b042099;
+    backdrop-filter: blur(12px);
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .chat-composer textarea {
+    color: #fff;
+  }
+
+  .room-view:is(.is-watch-chat, .is-bet-chat) .room-panel-chat .chat-count {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .room-view .room-panel:is(.room-panel-enter-active, .room-panel-leave-active),
+  .room-launcher.room-launch-leave-active {
+    transition-duration: 0.01s;
+  }
+
+  .room-panel,
+  .room-launcher,
+  .room-bet-launcher.is-hot {
+    animation: none;
+  }
+}

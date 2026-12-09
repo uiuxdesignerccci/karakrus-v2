@@ -1,0 +1,52 @@
+{
+  "name": "kara-krus",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev --host 0.0.0.0",
+    "build": "nuxt build && node scripts/build-import.mjs",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "prepare": "nuxt prepare",
+    "typecheck": "nuxt typecheck",
+    "test": "npm run build && node --test tests/api/*.test.ts tests/database/*.test.ts",
+    "test:api": "node --test tests/api/*.test.ts",
+    "test:browser": "node tests/e2e/smoke.ts && node tests/e2e/rooms-chat.ts && node tests/e2e/streaming.ts && node tests/e2e/staff-streaming.ts && node tests/e2e/rbac.ts && node tests/e2e/detection.ts && node tests/e2e/sessions-audit.ts && node tests/e2e/audit.ts && node tests/e2e/players.ts && node tests/e2e/operator-guide.ts && node tests/e2e/room-layout.ts && node tests/e2e/algorithm.ts && node tests/e2e/auto-toss-betting.ts && node tests/e2e/personal-result.ts && node tests/e2e/coins.ts && node tests/e2e/min-players.ts && node tests/e2e/notifications.ts && node tests/e2e/notification-effects.ts && node tests/e2e/audio.ts && node tests/e2e/audio-visibility.ts && node tests/e2e/music.ts && node tests/e2e/password-recovery.ts && node tests/e2e/save-login.ts && node tests/e2e/email-pin.ts && node tests/e2e/credit-purchases.ts && node tests/e2e/credit-history.ts",
+    "format": "prettier --write app server shared scripts tests *.ts *.json README.md",
+    "format:check": "prettier --check app server shared scripts tests *.ts *.json README.md",
+    "db:import:sqlite": "node --env-file-if-exists=.env scripts/import-sqlite.ts",
+    "test:database": "node --test tests/database/*.test.ts",
+    "test:audio": "node tests/e2e/audio.ts",
+    "test:audio:background": "node tests/e2e/background-audio.ts",
+    "test:audio:visibility": "node tests/e2e/audio-visibility.ts",
+    "test:music": "node tests/e2e/music.ts"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "@fontsource/montserrat": "^5.3.0",
+    "@nuxtjs/color-mode": "^4.1.0",
+    "nodemailer": "^7.0.0",
+    "nuxt": "^4.6.4",
+    "pg": "^8.23.1",
+    "three": "0.187.0",
+    "vue": "^3.5.44",
+    "vue-router": "^5.4.0",
+    "web-push": "^4.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@types/node": "^26.6.6",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "@types/three": "0.187.0",
+    "@types/web-push": "^3.6.4",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

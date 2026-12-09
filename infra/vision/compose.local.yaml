@@ -1,0 +1,14 @@
+# Local Docker Desktop HTTPS streaming at https://localhost:18443.
+# Export the streaming proxy's public root CA to /tmp/kara-streaming-root.crt first.
+services:
+  vision:
+    environment:
+      VISION_CA_FILE: /certs/root.crt
+      VISION_CONNECT_HOST: host.docker.internal
+    volumes:
+      - type: bind
+        source: /tmp/kara-streaming-root.crt
+        target: /certs/root.crt
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,75 @@
+.page.room-page.has-panel-dock {
+  padding-inline-end: calc(max(20px, env(safe-area-inset-right)) + 60px);
+}
+
+.room-shell.has-no-activity,
+.room-rail.has-single-panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.room-panel-dock {
+  position: fixed;
+  z-index: 35;
+  top: calc(var(--header-h, 73px) + 20px);
+  right: max(8px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 54px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+}
+
+.room-panel-dock button {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  cursor: pointer;
+}
+
+.room-panel-dock button:hover {
+  filter: brightness(0.95);
+}
+
+.room-panel-dock button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.room-dock-tooltip {
+  position: absolute;
+  right: calc(100% + 12px);
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: var(--shadow);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.room-panel-dock button:is(:hover, :focus-visible) .room-dock-tooltip {
+  visibility: visible;
+}
+
+.page.room-page.is-room-fullscreen.has-panel-dock {
+  padding-inline-end: calc(max(10px, env(safe-area-inset-right)) + 60px);
+}
+
+.is-room-fullscreen .room-panel-dock {
+  top: max(10px, env(safe-area-inset-top));
+}
+
+@media (max-width: 560px) {
+  .flips-strip-head {
+    flex-wrap: wrap;
+  }
+}

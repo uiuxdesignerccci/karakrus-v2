@@ -1,0 +1,51 @@
+name: kara-vision
+services:
+  vision:
+    image: kara-vision:cpu
+    build:
+      context: .
+      target: runtime
+    init: true
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${VISION_PORT:-8090}:8090"
+    environment:
+      VISION_TOKEN: ${COIN_DETECTOR_TOKEN:?Set a random COIN_DETECTOR_TOKEN of at least 32 characters}
+      VISION_STREAM_ORIGINS: ${VISION_STREAM_ORIGINS:?Set the allowed HTTPS SRS origin}
+      VISION_MODEL_DIR: /models
+      VISION_BACKEND: ${VISION_BACKEND:-yolox}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      VISION_THREADS: ${VISION_THREADS:-2}
+      VISION_MAX_SESSIONS: ${VISION_MAX_SESSIONS:-4}
+      VISION_CONFIDENCE: ${VISION_CONFIDENCE:-0.90}
+      VISION_MOTION_FRACTION: ${VISION_MOTION_FRACTION:-0.005}
+      VISION_CA_FILE: ${VISION_CA_FILE:-}
+      VISION_CONNECT_HOST: ${VISION_CONNECT_HOST:-}
+    volumes:
+      - ./models:/models:ro
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health/live', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+  trainer:
+    profiles: [training]
+    image: kara-vision-training:cpu
+    build:
+      context: .
+      target: training
+    init: true
+    user: "${VISION_UID:-10001}:${VISION_GID:-10001}"
+    environment:
+      OMP_NUM_THREADS: ${VISION_THREADS:-2}
+      MKL_NUM_THREADS: ${VISION_THREADS:-2}
+    volumes:
+      - ./data:/data
+      - ./output:/output
+      - ./models:/models

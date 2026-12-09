@@ -1,0 +1,8 @@
+# Merge with compose.yaml. Uses the same detector definition as standalone mode.
+include:
+  - path: ./infra/vision/compose.yaml
+services:
+  app:
+    environment:
+      COIN_DETECTOR_URL: http://vision:8090
+      COIN_DETECTOR_TOKEN: ${COIN_DETECTOR_TOKEN:?Export the same token configured in infra/vision/.env}

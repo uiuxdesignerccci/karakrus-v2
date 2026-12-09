@@ -1,0 +1,531 @@
+.room-banners {
+  display: contents;
+}
+
+.room-banners > .banner {
+  margin: 0;
+}
+
+html:is(.player-room-fullscreen, .player-video-fullscreen),
+html:is(.player-room-fullscreen, .player-video-fullscreen) body {
+  overflow: hidden;
+}
+
+html:is(.player-room-fullscreen, .player-video-fullscreen)
+  :is(.site-header, .site-footer, .shell > .announcement) {
+  display: none;
+}
+
+.page.room-page.is-room-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  margin: 0;
+  padding: max(10px, env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.is-room-fullscreen
+  :is(
+    .room-shell,
+    .stage-card,
+    .stage-body,
+    .stage-main,
+    .stage-slip,
+    .room-rail,
+    .rpanel,
+    .rpanel-body
+  ) {
+  min-height: 0;
+}
+
+.is-room-fullscreen .room-shell {
+  flex: 1 1 0;
+}
+
+.is-room-fullscreen .stage-card {
+  padding: 10px;
+  gap: 10px;
+}
+
+.is-room-fullscreen .stage-body {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.is-room-fullscreen .stage-main {
+  gap: 10px;
+}
+
+.is-room-fullscreen .stage-main > .video-host {
+  flex: 1 1 0;
+}
+
+.is-room-fullscreen .video-host .video-stage {
+  flex: 1 1 0;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+
+.is-room-fullscreen .video-bar {
+  flex: none;
+}
+
+.is-room-fullscreen .flips-strip {
+  flex: 0 1 auto;
+  max-height: 180px;
+  min-height: 0;
+  gap: 8px;
+  padding: 10px;
+  overflow: auto;
+}
+
+.is-room-fullscreen .stage-slip {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.is-room-fullscreen .bet-panel {
+  flex: 1 0 auto;
+  padding: 12px;
+  gap: 10px;
+}
+
+.is-room-fullscreen .room-rail > .bets-card {
+  flex: 0 1 auto;
+  max-height: 40%;
+}
+
+.is-room-fullscreen .bets-card .rpanel-body {
+  overflow: auto;
+}
+
+.is-room-fullscreen .room-rail .bets-scroll {
+  max-height: none;
+}
+
+.is-room-fullscreen .room-rail .rail-chat {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.is-room-fullscreen .room-rail .rail-chat > .room-chat {
+  flex: 1 1 0;
+  min-height: 0;
+  margin: 0;
+}
+
+.is-room-fullscreen .room-rail .rail-chat > .room-chat .chat-messages {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  overscroll-behavior: contain;
+}
+
+.is-room-fullscreen .chat-composer {
+  flex: none;
+}
+
+.is-room-fullscreen .room-info {
+  flex: none;
+  max-height: 25dvh;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* Tabbed rooms flatten layout wrappers without moving or remounting players. */
+.page.room-page.is-compact-room {
+  display: grid;
+  grid-template-areas: "toolbar" "banners" "video" "tabs" "panel";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(100px, 28dvh) auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+/* Regular mobile pages use the same tabs with normal document scrolling. */
+.page.room-page.is-compact-room:not(.is-room-fullscreen) {
+  min-height: calc(100svh - var(--header-h, 73px));
+  grid-template-areas: "toolbar" "banners" "video" "tabs" "panel";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto;
+  align-content: start;
+}
+
+.is-compact-room
+  :is(.room-shell, .stage-card, .stage-body, .stage-main, .room-rail) {
+  display: contents;
+}
+
+.is-compact-room .rpanel-toggle {
+  display: none;
+}
+
+.is-compact-room .stage-top {
+  grid-area: toolbar;
+  gap: 6px;
+}
+
+.is-compact-room .table-picker {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.is-compact-room .table-picker-btn {
+  font-size: 13px;
+  padding: 6px 8px;
+}
+
+.is-compact-room .table-picker-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.is-compact-room .stage-top :is(.round-chip, .pill) {
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.is-compact-room .room-banners {
+  grid-area: banners;
+  display: grid;
+  gap: 4px;
+  max-height: 15dvh;
+  overflow: auto;
+  font-size: 12px;
+}
+
+.is-compact-room .stage-main > .video-host {
+  grid-area: video;
+  min-height: 0;
+  order: initial;
+}
+
+.room-fullscreen-tabs {
+  grid-area: tabs;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.room-fullscreen-tabs button {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.room-fullscreen-tabs button[aria-selected="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.room-fullscreen-tabs button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.is-compact-room [data-room-panel] {
+  display: none;
+  grid-area: panel;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  order: initial;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.is-compact-room[data-room-tab="bet"] [data-room-panel="bet"],
+.is-compact-room[data-room-tab="bets"] [data-room-panel="bets"],
+.is-compact-room[data-room-tab="chat"] [data-room-panel="chat"],
+.is-compact-room[data-room-tab="history"] [data-room-panel="history"],
+.is-compact-room[data-room-tab="info"] [data-room-panel="info"] {
+  display: flex;
+  flex-direction: column;
+}
+
+.is-compact-room .room-rail > .bets-card {
+  max-height: none;
+}
+
+.is-compact-room .room-rail .rail-chat {
+  display: none;
+}
+
+.is-compact-room[data-room-tab="chat"] .room-rail .rail-chat {
+  display: flex;
+  overflow: hidden;
+}
+
+.is-compact-room .bet-panel .side {
+  padding: 6px;
+  gap: 4px;
+}
+
+.is-compact-room .bet-panel {
+  gap: 6px;
+  padding: 10px;
+}
+
+.is-compact-room .bet-panel .side strong {
+  margin-top: 0;
+}
+
+.is-compact-room .bet-panel .side .coin {
+  width: 32px;
+  height: 32px;
+}
+
+.is-compact-room .bet-panel .pool-row {
+  padding: 0;
+}
+
+.is-compact-room .bet-panel .fine {
+  font-size: 11px;
+  margin: 0;
+}
+
+@media (max-height: 699px) {
+  .is-compact-room .bet-panel .stepper {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 4px;
+  }
+
+  .is-compact-room .bet-panel .amount {
+    padding: 0 6px;
+  }
+
+  .is-compact-room .bet-panel .amount input {
+    font-size: 18px;
+    padding: 4px 0;
+  }
+
+  .is-compact-room .bet-panel .side {
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .is-compact-room .bet-panel .side .coin {
+    width: 24px;
+    height: 24px;
+  }
+
+  .is-compact-room .bet-panel .pool-ico {
+    width: 24px;
+    height: 24px;
+  }
+
+  .is-compact-room .bet-panel .pool-row b {
+    font-size: 18px;
+  }
+
+  .is-compact-room .bet-panel .quick button {
+    padding: 4px 0;
+  }
+
+  .is-compact-room .bet-panel .estimate {
+    padding: 0;
+    font-size: 11px;
+  }
+
+  .is-compact-room .bet-panel .estimate b {
+    font-size: 14px;
+  }
+
+  .is-compact-room .bet-panel .fine {
+    display: none;
+  }
+
+  .is-compact-room .bet-panel .btn.wide {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+}
+
+@media (max-height: 699px) and (max-width: 560px) {
+  .page.room-page.is-compact-room {
+    grid-template-rows: auto auto 80px auto minmax(0, 1fr);
+    gap: 6px;
+    padding: max(6px, env(safe-area-inset-top))
+      max(6px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom))
+      max(6px, env(safe-area-inset-left));
+  }
+
+  .is-compact-room .video-bar {
+    display: none;
+  }
+
+  .is-compact-room .video-stage .video-call {
+    padding: 3px 8px;
+    background: #12073f66;
+  }
+
+  .is-compact-room .video-call small {
+    display: none;
+  }
+
+  .is-compact-room .video-call b {
+    font-size: 18px;
+  }
+
+  .is-compact-room .feed {
+    --pip-w: 68px;
+  }
+
+  .is-compact-room .feed.is-pip {
+    right: 6px;
+    bottom: 6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .is-compact-room .stage-top .table-picker {
+    flex-basis: 100%;
+  }
+
+  .is-compact-room .video-bar-item,
+  .is-compact-room .video-bar .sep {
+    display: none;
+  }
+}
+
+@media (max-height: 560px) and (min-width: 561px) {
+  .page.room-page.is-compact-room {
+    grid-template-areas: "toolbar toolbar" "banners banners" "video tabs" "video panel";
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+  }
+
+  .is-compact-room .bet-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: start;
+    gap: 6px 10px;
+    padding: 8px;
+  }
+
+  .is-compact-room .bet-panel > :is(.pool-row, .sides, .estimate, .btn) {
+    grid-column: 1 / -1;
+  }
+
+  .is-compact-room .bet-panel .bet-label {
+    grid-column: 1;
+    font-size: 11px;
+  }
+
+  .is-compact-room .bet-panel .stepper {
+    grid-column: 1;
+  }
+
+  .is-compact-room .bet-panel .quick {
+    grid-column: 2;
+    grid-row: 3 / 5;
+    align-content: center;
+  }
+
+  .is-compact-room .bet-panel .fine {
+    display: none;
+  }
+
+  .is-compact-room .bet-panel .side {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .is-compact-room .bet-panel .side .coin {
+    width: 24px;
+    height: 24px;
+  }
+
+  .is-compact-room .bet-panel .side small {
+    flex-basis: 100%;
+  }
+
+  .is-compact-room .bet-panel .pool-ico {
+    display: none;
+  }
+
+  .is-compact-room .bet-panel .estimate {
+    padding: 0;
+  }
+
+  .is-compact-room .bet-panel .btn.wide {
+    padding: 6px 8px;
+  }
+}
+
+/* Video fullscreen keeps just the selected feed and an exit/recovery action. */
+.video-host.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  width: 100%;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-host.is-fullscreen .video-stage {
+  flex: 1 1 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  aspect-ratio: auto;
+  border-radius: 0;
+  background: #000;
+}
+
+.video-host.is-fullscreen
+  :is(.video-top, .video-bar, .video-call, .is-pip, .stream-actions),
+.video-host.is-fullscreen .video-stage::before,
+.video-host.is-fullscreen .video-stage::after {
+  display: none;
+}
+
+.video-host.is-fullscreen .feed-live .stream-player video {
+  object-fit: contain;
+}
+
+.video-host.is-fullscreen .feed {
+  transition: none;
+}
+
+button.video-exit {
+  position: absolute;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+}
+
+html.player-video-fullscreen
+  .room-page
+  :is(.stage-top, .room-banners, [data-room-panel], .room-fullscreen-tabs) {
+  display: none;
+}

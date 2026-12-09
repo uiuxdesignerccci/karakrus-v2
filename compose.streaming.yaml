@@ -1,0 +1,5 @@
+include:
+  - path:
+      - ./infra/streaming/compose.yaml
+      - ./infra/streaming/compose.local.yaml
+    env_file: ./infra/streaming/.env

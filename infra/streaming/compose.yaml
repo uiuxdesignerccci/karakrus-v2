@@ -1,0 +1,65 @@
+name: kara-streaming
+services:
+  srs:
+    image: ${SRS_IMAGE:-ossrs/srs@sha256:2da6c730116ab231b6b514521b010828af5b577b3093dfae4186f2ca110fa06f}
+    restart: unless-stopped
+    command: ["./objs/srs", "-c", "/config/srs.conf"]
+    environment:
+      CANDIDATE: ${PUBLIC_IP:?Set PUBLIC_IP to a reachable IPv4 address}
+      SRS_RTC_SERVER_LISTEN: ${RTC_PORT:-8000}
+      SRS_RTC_SERVER_TCP_LISTEN: ${RTC_PORT:-8000}
+    ports:
+      - "127.0.0.1:${RTMP_PORT:-1935}:1935"
+      - "${RTC_PORT:-8000}:${RTC_PORT:-8000}/udp"
+      - "${RTC_PORT:-8000}:${RTC_PORT:-8000}/tcp"
+    volumes:
+      - ./srs.conf:/config/srs.conf:ro
+    logging: &logging
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  live:
+    profiles: [legacy-rtmp]
+    build: ./encoder
+    restart: unless-stopped
+    init: true
+    depends_on: [srs]
+    environment:
+      CHANNEL: ${CHANNEL:-room1}
+    command: ["/scripts/live.sh"]
+    logging: *logging
+
+  staff-live:
+    profiles: [legacy-rtmp]
+    build: ./encoder
+    restart: unless-stopped
+    init: true
+    depends_on: [srs]
+    environment:
+      CHANNEL: room1_staff
+    command: ["/scripts/live.sh"]
+    logging: *logging
+
+  proxy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on: [srs]
+    environment:
+      STREAM_HOST: ${STREAM_HOST:?Set STREAM_HOST to your streaming domain}
+      APP_ORIGIN: ${APP_ORIGIN:?Set APP_ORIGIN to your app HTTPS origin}
+      WHIP_PUBLISH_TOKEN: ${WHIP_PUBLISH_TOKEN:?Set a random WHIP publishing token in .env}
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./routes.caddy:/etc/caddy/routes.caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *logging
+
+volumes:
+  caddy_data:
+  caddy_config:

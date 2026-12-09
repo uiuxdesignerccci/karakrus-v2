@@ -1,0 +1,72 @@
+name: kk-game
+services:
+  db:
+    image: postgres:18
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: kara_krus
+      POSTGRES_USER: kara
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kara-local-password}
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kara -d kara_krus"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  app:
+    build: .
+    init: true
+    ports:
+      - "127.0.0.1:${DOCKER_PORT:-3500}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # Local HTTP login and demo accounts; this is not a production deployment.
+      NODE_ENV: development
+      HOST: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: postgresql://kara:${POSTGRES_PASSWORD:-kara-local-password}@db:5432/kara_krus
+      DATA_DIR: /app/.data
+      SESSION_TRUSTED_PROXIES: ${SESSION_TRUSTED_PROXIES:-}
+      NUXT_PUBLIC_BACKGROUND_AUDIO_ENABLED: ${NUXT_PUBLIC_BACKGROUND_AUDIO_ENABLED:-true}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@local.invalid}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-MidnightAdmin123!}
+      GMAIL_USER: ${GMAIL_USER:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      XENDIT_PURCHASES_ENABLED: ${XENDIT_PURCHASES_ENABLED:-false}
+      XENDIT_MODE: ${XENDIT_MODE:-test}
+      CREDIT_WALLET_MODE: ${CREDIT_WALLET_MODE:-demo}
+      XENDIT_LIVE_APPROVED: ${XENDIT_LIVE_APPROVED:-false}
+      XENDIT_SECRET_KEY: ${XENDIT_SECRET_KEY:-}
+      XENDIT_WEBHOOK_TOKEN: ${XENDIT_WEBHOOK_TOKEN:-}
+      XENDIT_BUSINESS_ID: ${XENDIT_BUSINESS_ID:-}
+      XENDIT_RETURN_ORIGIN: ${XENDIT_RETURN_ORIGIN:-}
+      XENDIT_BUNDLE_FEES: "${XENDIT_BUNDLE_FEES:-}"
+      XENDIT_CHANNELS: "${XENDIT_CHANNELS:-}"
+    volumes:
+      # Retain the old SQLite volume for backup/import; PostgreSQL owns new writes.
+      - app_data:/app/.data
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  app_data:
+  postgres_data:

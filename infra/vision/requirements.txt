@@ -1,0 +1,10 @@
+# CPU runtime, Python 3.11; update together and rerun the container checks.
+fastapi==0.115.6
+uvicorn==0.34.0
+pydantic==2.10.4
+aiortc==1.10.1
+av==13.1.0
+aiohttp==3.11.11
+numpy==1.26.4
+opencv-python-headless==4.10.0.84
+onnxruntime==1.20.1

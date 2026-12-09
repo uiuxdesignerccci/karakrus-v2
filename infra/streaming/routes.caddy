@@ -1,0 +1,44 @@
+# Preserve order so preflight runs before playback and publishing handlers.
+route {
+    header {
+        Access-Control-Allow-Origin "{$APP_ORIGIN}"
+        Access-Control-Allow-Methods "GET, HEAD, POST, DELETE, OPTIONS"
+        Access-Control-Allow-Headers "Content-Type, Authorization"
+        Access-Control-Expose-Headers "Location"
+        X-Content-Type-Options nosniff
+    }
+    @preflight method OPTIONS
+    respond @preflight 204
+
+    # Both WHIP creation and its Location DELETE URL require the publishing token.
+    handle /rtc/v1/whip/ {
+        @publisher {
+            method POST DELETE
+            header Authorization "Bearer {$WHIP_PUBLISH_TOKEN}"
+        }
+        handle @publisher {
+            reverse_proxy srs:1985 {
+                header_up -Authorization
+                header_down -Access-Control-Allow-Origin
+                header_down -Access-Control-Allow-Headers
+                header_down -Access-Control-Allow-Methods
+            }
+        }
+        respond "Publishing authorization required" 401
+    }
+    # SRS also accepts session deletion here; expose only playback offers.
+    handle /rtc/v1/whep/ {
+        @playback method POST
+        handle @playback {
+            reverse_proxy srs:1985 {
+                header_down -Access-Control-Allow-Origin
+                header_down -Access-Control-Allow-Headers
+                header_down -Access-Control-Allow-Methods
+            }
+        }
+        respond "Method not allowed" 405
+    }
+    handle {
+        respond "Not found" 404
+    }
+}

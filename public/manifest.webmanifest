@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Kara Krus",
+  "short_name": "Kara Krus",
+  "start_url": "/lobby",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f0ff",
+  "theme_color": "#f4f0ff",
+  "icons": [
+    {
+      "src": "/logo-mark.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

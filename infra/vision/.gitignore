@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+data/*
+!data/.gitkeep
+models/*
+!models/.gitkeep
+output/*
+!output/.gitkeep
+__pycache__/
+*.pyc

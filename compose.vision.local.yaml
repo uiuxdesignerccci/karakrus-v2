@@ -1,0 +1,10 @@
+# Local alternative to compose.vision.yaml; merge with compose.yaml.
+include:
+  - path:
+      - ./infra/vision/compose.yaml
+      - ./infra/vision/compose.local.yaml
+services:
+  app:
+    environment:
+      COIN_DETECTOR_URL: http://vision:8090
+      COIN_DETECTOR_TOKEN: ${COIN_DETECTOR_TOKEN:?Export the same token configured in infra/vision/.env}

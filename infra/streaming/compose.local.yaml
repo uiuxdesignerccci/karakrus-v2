@@ -1,0 +1,5 @@
+# Merge with compose.yaml; the env file selects localhost and a LAN candidate IP.
+services:
+  proxy:
+    volumes:
+      - ./Caddyfile.local:/etc/caddy/Caddyfile:ro
