@@ -1,7 +1,7 @@
 import type { UserRecord, RoomRecord } from "../types/records";
 import { resolve } from "node:path";
 import { Database } from "../database/index";
-import { hash, production } from "./security";
+import { hash } from "./security";
 import {
   ADMIN_PERMISSIONS,
   OPERATOR_PERMISSIONS,
@@ -90,7 +90,6 @@ async function initializeDatabase() {
       }
     }
     if (
-      !production &&
       !(await get<UserRecord>(
         "SELECT id FROM users WHERE lower(username)=lower(?)",
         "player",
@@ -105,7 +104,7 @@ async function initializeDatabase() {
         "1995-01-01",
         "player@local.invalid",
       );
-    if (!production && !(await get("SELECT id FROM users WHERE lower(username)=lower(?)", "player_zero")))
+    if (!(await get("SELECT id FROM users WHERE lower(username)=lower(?)", "player_zero")))
       await run(
         "INSERT INTO users(username,password,first_name,last_name,birthdate,email,verified,balance) VALUES(?,?,?,?,?,?,1,0)",
         "player_zero",
