@@ -24,7 +24,10 @@ export default defineNuxtConfig({
       backgroundAudioEnabled: true,
     },
   },
-  nitro: { preset: "node-server", esbuild: { options: { target: "node24" } } },
+  nitro: {
+    preset: process.env.VERCEL ? "vercel" : "node-server",
+    esbuild: { options: { target: "node24" } },
+  },
   // The theme toggle drives Nuxt's color mode; the choice persists under the same key the original UI used.
   colorMode: {
     preference: "system",
