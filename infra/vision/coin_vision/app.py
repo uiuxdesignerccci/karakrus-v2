@@ -43,12 +43,8 @@ class SessionInput(BaseModel):
         return self
 
 
-def vision_token():
-    return os.getenv("VISION_TOKEN") or os.getenv("COIN_DETECTOR_TOKEN", "")
-
-
 def authorize(authorization: str = Header(default="")):
-    token = vision_token()
+    token = os.getenv("VISION_TOKEN", "")
     if len(token) < 32 or not hmac.compare_digest(authorization, f"Bearer {token}"):
         raise HTTPException(401, "Detector authentication required.")
 
@@ -286,8 +282,8 @@ class Session:
 @asynccontextmanager
 async def lifespan(app):
     global model, model_error
-    if len(vision_token()) < 32:
-        raise RuntimeError("Set VISION_TOKEN (or COIN_DETECTOR_TOKEN) to a random token of at least 32 characters.")
+    if len(os.getenv("VISION_TOKEN", "")) < 32:
+        raise RuntimeError("Set VISION_TOKEN to a random token of at least 32 characters.")
     backend = os.getenv("VISION_BACKEND", "yolox")
     if backend not in ("yolox", "gemini"):
         raise RuntimeError("VISION_BACKEND must be yolox or gemini.")

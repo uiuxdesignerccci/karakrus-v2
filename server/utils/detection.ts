@@ -100,12 +100,7 @@ export async function detectorRequest<T = DetectorResponse>(
 ): Promise<T & { _request_ms: number; _received_at: number }> {
   if (!detectionConfigured()) fail("The coin detector is not configured.", 503);
   const started = Date.now();
-  const baseUrl = process.env.COIN_DETECTOR_URL!;
-  const url = new URL(
-    path.replace(/^\/+/, ""),
-    baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`,
-  );
-  const response = await fetch(url, {
+  const response = await fetch(new URL(path, process.env.COIN_DETECTOR_URL), {
     method,
     headers: {
       Authorization: `Bearer ${process.env.COIN_DETECTOR_TOKEN}`,
