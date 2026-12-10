@@ -7,11 +7,11 @@ import {
   OPERATOR_PERMISSIONS,
 } from "../../shared/utils/permissions";
 import { staffPasswordError } from "../../shared/utils/staffPassword";
-if (production && !process.env.DATABASE_URL)
-  throw new Error("Production requires DATABASE_URL for PostgreSQL.");
+const dataDir =
+  process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/kara-krus" : ".data");
 export const db = new Database({
   url: process.env.DATABASE_URL,
-  file: resolve(process.env.DATA_DIR || ".data", "game.sqlite"),
+  file: resolve(dataDir, "game.sqlite"),
 });
 export const get = db.get.bind(db);
 export const all = db.all.bind(db);

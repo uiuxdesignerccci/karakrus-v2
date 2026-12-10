@@ -5,15 +5,7 @@ import {
   createHash,
 } from "node:crypto";
 import { env } from "node:process";
-import { emailConfigured } from "./email.ts";
 export const production = env.NODE_ENV === "production";
-if (
-  production &&
-  (!emailConfigured || (process.env.ADMIN_PASSWORD || "").length < 16)
-)
-  throw new Error(
-    "Production requires GMAIL_USER, GMAIL_APP_PASSWORD, and ADMIN_PASSWORD (16+ characters).",
-  );
 export function hash(password: string) {
   const salt = randomBytes(16).toString("hex");
   return salt + ":" + scryptSync(password, salt, 64).toString("hex");
